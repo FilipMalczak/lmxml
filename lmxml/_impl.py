@@ -61,12 +61,18 @@ def _lmxml_lines(data, key=None, indent=0):
             lines.append(f"{pad}  <list>")
             ind = 3
         rendered = [_single_line(item) for item in data]
+        item_pad = pad + "    "
         if all(r is not None for r in rendered):
-            # every item fits on one line: emit raw markdown bullets
-            lines.extend(f"- {r}" for r in rendered)
+            if data and all(isinstance(item, dict) and len(item) == 1 for item in data):
+                # every item is a single-line one-key dict: use its key as the tag
+                for i, item in enumerate(data):
+                    ((k, v),) = item.items()
+                    lines.append(f'{item_pad}<{k} index="{i}">{_single_line(v)}</{k}>')
+            else:
+                # every item fits on one line: emit raw markdown bullets
+                lines.extend(f"- {r}" for r in rendered)
         else:
             for i, item in enumerate(data):
-                item_pad = pad + "    "
                 if isinstance(item, (dict, list)):
                     # nested structure as separate <item>
                     lines.append(f"{item_pad}<item index=\"{i}\">")

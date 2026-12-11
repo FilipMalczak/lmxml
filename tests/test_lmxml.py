@@ -178,8 +178,8 @@ def test_list_of_dicts():
     expected = (
         "<x>\n"
         "  <list>\n"
-        "- <a>1</a>\n"
-        "- <b>2</b>\n"
+        "    <a index=\"0\">1</a>\n"
+        "    <b index=\"1\">2</b>\n"
         "  </list>\n"
         "</x>"
     )
@@ -191,8 +191,68 @@ def test_list_of_dicts_with_float_and_bool():
     expected = (
         "<x>\n"
         "  <list>\n"
-        "- <a>1.1</a>\n"
-        "- <b>True</b>\n"
+        "    <a index=\"0\">1.1</a>\n"
+        "    <b index=\"1\">True</b>\n"
+        "  </list>\n"
+        "</x>"
+    )
+    assert dumps(data) == expected
+
+
+def test_top_level_list_of_single_key_dicts():
+    data = [{"a": 1}, {"b": 2}]
+    expected = (
+        "<list>\n"
+        "    <a index=\"0\">1</a>\n"
+        "    <b index=\"1\">2</b>\n"
+        "</list>"
+    )
+    assert dumps(data) == expected
+
+
+def test_list_of_single_key_dicts_mixed_with_primitive_is_bulleted():
+    data = {"x": [{"a": 1}, "b"]}
+    expected = (
+        "<x>\n"
+        "  <list>\n"
+        "- <a>1</a>\n"
+        "- b\n"
+        "  </list>\n"
+        "</x>"
+    )
+    assert dumps(data) == expected
+
+
+def test_list_of_single_key_dicts_falls_back_when_one_is_multiline():
+    data = {"x": [{"a": 1}, {"b": "c\nd"}]}
+    expected = (
+        "<x>\n"
+        "  <list>\n"
+        "    <item index=\"0\">\n"
+        "      <a>1</a>\n"
+        "    </item>\n"
+        "    <item index=\"1\">\n"
+        "      <b>\n"
+        "c\n"
+        "d\n"
+        "      </b>\n"
+        "    </item>\n"
+        "  </list>\n"
+        "</x>"
+    )
+    assert dumps(data) == expected
+
+
+def test_list_of_single_key_dict_with_dict_value_falls_back():
+    data = {"x": [{"a": {"b": 1}}]}
+    expected = (
+        "<x>\n"
+        "  <list>\n"
+        "    <item index=\"0\">\n"
+        "      <a>\n"
+        "        <b>1</b>\n"
+        "      </a>\n"
+        "    </item>\n"
         "  </list>\n"
         "</x>"
     )
