@@ -53,7 +53,10 @@ That’s basically what I’ve done.
 ## Core design principles
 
 - **Indentation is mandatory and deterministic**
-- **No attributes**, except one permitted attribute: `index` on `<item>` inside `<list>`
+- **No attributes**, except `index` on `<item>` inside `<list>`, or on the sole tag of a one-key dict item
+  - when *every* item of a list renders on a single line, the list is emitted as raw markdown bullets (`- value`) at column 0 instead of `<item>` wrappers
+  - a single-line list whose items are *all* one-key dicts uses those keys as tags instead: `<a index="0">1</a>`
+  - `index` on `<item>` is only used when at least one item renders multi-line
 - **Everything is a tag** — most leaves are single-line: `<tag>value</tag>`
 - **Multiline strings are supported**, but not indented:
   - opening and closing tags are indented
@@ -98,8 +101,8 @@ Loves coffee
 </user>
 <tags>
   <list>
-    <item index="0">ml</item>
-    <item index="1">nlp</item>
+- ml
+- nlp
   </list>
 </tags>
 ```

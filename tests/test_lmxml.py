@@ -132,8 +132,8 @@ def test_top_level_list_of_primitives():
     data = ["a", "b"]
     expected = (
         "<list>\n"
-        "    <item index=\"0\">a</item>\n"
-        "    <item index=\"1\">b</item>\n"
+        "- a\n"
+        "- b\n"
         "</list>"
     )
     assert dumps(data) == expected
@@ -143,7 +143,7 @@ def test_top_level_list_single_element():
     data = ["x"]
     expected = (
         "<list>\n"
-        "    <item index=\"0\">x</item>\n"
+        "- x\n"
         "</list>"
     )
     assert dumps(data) == expected
@@ -153,8 +153,8 @@ def test_top_level_list_with_float_and_bool():
     data = [1.0, False]
     expected = (
         "<list>\n"
-        "    <item index=\"0\">1.0</item>\n"
-        "    <item index=\"1\">False</item>\n"
+        "- 1.0\n"
+        "- False\n"
         "</list>"
     )
     assert dumps(data) == expected
@@ -165,8 +165,8 @@ def test_nested_list_in_dict():
     expected = (
         "<x>\n"
         "  <list>\n"
-        "    <item index=\"0\">a</item>\n"
-        "    <item index=\"1\">b</item>\n"
+        "- a\n"
+        "- b\n"
         "  </list>\n"
         "</x>"
     )
@@ -178,12 +178,8 @@ def test_list_of_dicts():
     expected = (
         "<x>\n"
         "  <list>\n"
-        "    <item index=\"0\">\n"
-        "      <a>1</a>\n"
-        "    </item>\n"
-        "    <item index=\"1\">\n"
-        "      <b>2</b>\n"
-        "    </item>\n"
+        "    <a index=\"0\">1</a>\n"
+        "    <b index=\"1\">2</b>\n"
         "  </list>\n"
         "</x>"
     )
@@ -195,11 +191,67 @@ def test_list_of_dicts_with_float_and_bool():
     expected = (
         "<x>\n"
         "  <list>\n"
+        "    <a index=\"0\">1.1</a>\n"
+        "    <b index=\"1\">True</b>\n"
+        "  </list>\n"
+        "</x>"
+    )
+    assert dumps(data) == expected
+
+
+def test_top_level_list_of_single_key_dicts():
+    data = [{"a": 1}, {"b": 2}]
+    expected = (
+        "<list>\n"
+        "    <a index=\"0\">1</a>\n"
+        "    <b index=\"1\">2</b>\n"
+        "</list>"
+    )
+    assert dumps(data) == expected
+
+
+def test_list_of_single_key_dicts_mixed_with_primitive_is_bulleted():
+    data = {"x": [{"a": 1}, "b"]}
+    expected = (
+        "<x>\n"
+        "  <list>\n"
+        "- <a>1</a>\n"
+        "- b\n"
+        "  </list>\n"
+        "</x>"
+    )
+    assert dumps(data) == expected
+
+
+def test_list_of_single_key_dicts_falls_back_when_one_is_multiline():
+    data = {"x": [{"a": 1}, {"b": "c\nd"}]}
+    expected = (
+        "<x>\n"
+        "  <list>\n"
         "    <item index=\"0\">\n"
-        "      <a>1.1</a>\n"
+        "      <a>1</a>\n"
         "    </item>\n"
         "    <item index=\"1\">\n"
-        "      <b>True</b>\n"
+        "      <b>\n"
+        "c\n"
+        "d\n"
+        "      </b>\n"
+        "    </item>\n"
+        "  </list>\n"
+        "</x>"
+    )
+    assert dumps(data) == expected
+
+
+def test_list_of_single_key_dict_with_dict_value_falls_back():
+    data = {"x": [{"a": {"b": 1}}]}
+    expected = (
+        "<x>\n"
+        "  <list>\n"
+        "    <item index=\"0\">\n"
+        "      <a>\n"
+        "        <b>1</b>\n"
+        "      </a>\n"
         "    </item>\n"
         "  </list>\n"
         "</x>"
@@ -214,9 +266,68 @@ def test_list_of_lists():
         "  <list>\n"
         "    <item index=\"0\">\n"
         "      <list>\n"
-        "          <item index=\"0\">1</item>\n"
-        "          <item index=\"1\">2</item>\n"
+        "- 1\n"
+        "- 2\n"
         "      </list>\n"
+        "    </item>\n"
+        "  </list>\n"
+        "</x>"
+    )
+    assert dumps(data) == expected
+
+
+def test_list_with_mixed_primitives_is_bulleted():
+    data = {"x": ["a", 1, True, 1.5]}
+    expected = (
+        "<x>\n"
+        "  <list>\n"
+        "- a\n"
+        "- 1\n"
+        "- True\n"
+        "- 1.5\n"
+        "  </list>\n"
+        "</x>"
+    )
+    assert dumps(data) == expected
+
+
+def test_list_falls_back_when_one_item_is_multiline():
+    data = {"x": ["a", "b\nc"]}
+    expected = (
+        "<x>\n"
+        "  <list>\n"
+        "    <item index=\"0\">a</item>\n"
+        "    <item index=\"1\">\n"
+        "b\n"
+        "c\n"
+        "    </item>\n"
+        "  </list>\n"
+        "</x>"
+    )
+    assert dumps(data) == expected
+
+
+def test_list_falls_back_for_multi_child_dict():
+    data = {"x": [{"a": 1, "b": 2}]}
+    expected = (
+        "<x>\n"
+        "  <list>\n"
+        "    <item index=\"0\">\n"
+        "      <a>1</a>\n"
+        "      <b>2</b>\n"
+        "    </item>\n"
+        "  </list>\n"
+        "</x>"
+    )
+    assert dumps(data) == expected
+
+
+def test_list_of_empty_dicts_falls_back():
+    data = {"x": [{}]}
+    expected = (
+        "<x>\n"
+        "  <list>\n"
+        "    <item index=\"0\">\n"
         "    </item>\n"
         "  </list>\n"
         "</x>"
@@ -252,10 +363,8 @@ def test_complex_mixed_structure():
         "<b>\n"
         "  <c>\n"
         "    <list>\n"
-        "      <item index=\"0\">x</item>\n"
-        "      <item index=\"1\">\n"
-        "        <y>z</y>\n"
-        "      </item>\n"
+        "- x\n"
+        "- <y>z</y>\n"
         "    </list>\n"
         "  </c>\n"
         "  <d>end</d>\n"
@@ -276,10 +385,8 @@ def test_complex_structure_with_float_and_bool():
         "<a>1.0</a>\n"
         "<b>\n"
         "  <list>\n"
-        "    <item index=\"0\">True</item>\n"
-        "    <item index=\"1\">\n"
-        "      <c>False</c>\n"
-        "    </item>\n"
+        "- True\n"
+        "- <c>False</c>\n"
         "  </list>\n"
         "</b>"
     )
